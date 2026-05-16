@@ -57,6 +57,23 @@ function drawDiff(original, recovered) {
   ctx.putImageData(image, 0, 0);
 }
 
+function symbolBits(bytes, symbolIndex) {
+  const byteIndex = Math.floor(symbolIndex / 4);
+  const pairIndex = symbolIndex % 4;
+  const shift = pairIndex * 2;
+
+  return {
+    iBit: (bytes[byteIndex] >> shift) & 1,
+    qBit: (bytes[byteIndex] >> (shift + 1)) & 1
+  };
+}
+
+function jitter(seed, span) {
+  let x = (seed + 1) * 1103515245 + 12345;
+  x = (x >>> 16) & 0x7fff;
+  return ((x / 0x7fff) - 0.5) * span;
+}
+
 function drawConstellation(bytes, recovered) {
   const canvas = constellationCanvas;
   const ctx = canvas.getContext("2d");
@@ -78,27 +95,49 @@ function drawConstellation(bytes, recovered) {
   ctx.lineTo(w - 18, cy);
   ctx.stroke();
 
-  const maxSymbols = Math.min(bytes.length * 4, 4096);
-  for (let s = 0; s < maxSymbols; s++) {
-    const byteIndex = Math.floor(s / 4);
-    const pairIndex = s % 4;
-    const shift = pairIndex * 2;
-    const iBit = (bytes[byteIndex] >> shift) & 1;
-    const qBit = (bytes[byteIndex] >> (shift + 1)) & 1;
-    const riBit = (recovered[byteIndex] >> shift) & 1;
-    const rqBit = (recovered[byteIndex] >> (shift + 1)) & 1;
-    const x = cx + (iBit ? r : -r) + (Math.random() - 0.5) * 10;
-    const y = cy - (qBit ? r : -r) + (Math.random() - 0.5) * 10;
-    const ok = iBit === riBit && qBit === rqBit;
+  const totalSymbols = bytes.length * 4;
+  const maxDots = 12000;
+  const step = Math.max(1, Math.floor(totalSymbols / maxDots));
+  const counts = [0, 0, 0, 0];
+  const errorCounts = [0, 0, 0, 0];
+
+  for (let s = 0; s < totalSymbols; s++) {
+    const { iBit, qBit } = symbolBits(bytes, s);
+    const recoveredBits = symbolBits(recovered, s);
+    const symbol = iBit | (qBit << 1);
+    counts[symbol]++;
+    if (iBit !== recoveredBits.iBit || qBit !== recoveredBits.qBit) {
+      errorCounts[symbol]++;
+    }
+  }
+
+  for (let s = 0; s < totalSymbols; s += step) {
+    const { iBit, qBit } = symbolBits(bytes, s);
+    const recoveredBits = symbolBits(recovered, s);
+    const x = cx + (iBit ? r : -r) + jitter(s, 18);
+    const y = cy - (qBit ? r : -r) + jitter(s + 97, 18);
+    const ok = iBit === recoveredBits.iBit && qBit === recoveredBits.qBit;
 
     ctx.fillStyle = ok ? "rgba(56, 189, 248, 0.42)" : "rgba(248, 113, 113, 0.9)";
     ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
   }
 
+  const labels = [
+    { text: "00", x: cx - r - 26, y: cy + r + 26, count: counts[0], errors: errorCounts[0] },
+    { text: "01", x: cx + r + 12, y: cy + r + 26, count: counts[1], errors: errorCounts[1] },
+    { text: "10", x: cx - r - 26, y: cy - r - 18, count: counts[2], errors: errorCounts[2] },
+    { text: "11", x: cx + r + 12, y: cy - r - 18, count: counts[3], errors: errorCounts[3] }
+  ];
+
   ctx.fillStyle = "#cbd5e1";
   ctx.font = "12px Segoe UI, Arial";
   ctx.fillText("I", w - 26, cy - 8);
   ctx.fillText("Q", cx + 8, 22);
+
+  for (const label of labels) {
+    ctx.fillStyle = label.errors ? "#f87171" : "#cbd5e1";
+    ctx.fillText(`${label.text}: ${label.count}`, label.x, label.y);
+  }
 }
 
 function popcount8(v) {
