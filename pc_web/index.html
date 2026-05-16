@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QPSK Image Link</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1>QPSK Image Link</h1>
+        <p id="target">Zynq TCP target: --</p>
+      </div>
+      <div class="actions">
+        <label class="file-button">
+          <input id="fileInput" type="file" accept="image/*">
+          Choose Image
+        </label>
+        <button id="sendButton" type="button" disabled>Send</button>
+      </div>
+    </header>
+
+    <section class="metrics" aria-label="link metrics">
+      <div>
+        <span>BER</span>
+        <strong id="berValue">--</strong>
+      </div>
+      <div>
+        <span>Byte Errors</span>
+        <strong id="byteErrors">--</strong>
+      </div>
+      <div>
+        <span>Bit Errors</span>
+        <strong id="bitErrors">--</strong>
+      </div>
+      <div>
+        <span>Elapsed</span>
+        <strong id="elapsedValue">--</strong>
+      </div>
+      <div>
+        <span>Throughput</span>
+        <strong id="throughputValue">--</strong>
+      </div>
+    </section>
+
+    <section class="viewer-grid">
+      <article>
+        <h2>Original</h2>
+        <canvas id="originalCanvas" width="128" height="128"></canvas>
+      </article>
+      <article>
+        <h2>Recovered</h2>
+        <canvas id="recoveredCanvas" width="128" height="128"></canvas>
+      </article>
+      <article>
+        <h2>Difference</h2>
+        <canvas id="diffCanvas" width="128" height="128"></canvas>
+      </article>
+      <article>
+        <h2>Constellation</h2>
+        <canvas id="constellationCanvas" width="256" height="256"></canvas>
+      </article>
+    </section>
+
+    <section class="log-panel">
+      <h2>Log</h2>
+      <pre id="log"></pre>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

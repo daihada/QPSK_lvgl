@@ -1,0 +1,70 @@
+# Vivado transient/build output
+.Xil/
+*.jou
+*.log
+*.str
+*.backup.jou
+*.backup.log
+FFT.cache/
+FFT.gen/
+FFT.hw/
+FFT.ip_user_files/
+FFT.runs/
+FFT.sim/
+
+# Old copied Vitis workspace. The active Ethernet/QPSK app lives under vitis_eth/.
+vitis/
+
+# Vitis/Eclipse workspace metadata and generated build output
+vitis_eth/.metadata/
+vitis_eth/.analytics/
+vitis_eth/.analytics
+vitis_eth/RemoteSystemsTempFiles/
+vitis_eth/**/.settings/
+vitis_eth/**/.indexes/
+vitis_eth/**/.markers*
+vitis_eth/**/.syncinfo
+vitis_eth/**/Debug/
+vitis_eth/**/Release/
+vitis_eth/**/_ide/
+vitis_eth/**/export/
+vitis_eth/**/tempdsa/
+vitis_eth/**/logs/
+vitis_eth/**/*.pdom
+vitis_eth/**/*.sc
+
+# Vitis generated platform/domain/FSBL trees are reproducible from the XSA.
+vitis_eth/qpsk_eth_echo_system/
+vitis_eth/qpsk_lvgl_platform/**
+!vitis_eth/qpsk_lvgl_platform/
+!vitis_eth/qpsk_lvgl_platform/.project
+!vitis_eth/qpsk_lvgl_platform/.cproject
+!vitis_eth/qpsk_lvgl_platform/.gitignore
+!vitis_eth/qpsk_lvgl_platform/platform.spr
+!vitis_eth/qpsk_lvgl_platform/platform.tcl
+!vitis_eth/qpsk_lvgl_platform/hw/
+!vitis_eth/qpsk_lvgl_platform/hw/**
+
+# Keep only the latest exported hardware handoff for convenience.
+vitis_eth/**/hw/
+!vitis_eth/qpsk_lvgl_platform/hw/
+!vitis_eth/qpsk_lvgl_platform/hw/**
+
+# Common binaries/intermediate files
+*.o
+*.d
+*.elf
+*.bin
+*.bit.bin
+*.map
+*.lst
+*.su
+*.bak
+*.dcp
+
+# Local OS/editor noise
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+node_modules/
